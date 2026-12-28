@@ -49,7 +49,7 @@ Open it with the Visual Git icon at the top of Source Control, or run **Open Vis
 
   ![Merging twice, then going back to before both merges from the history](images/undo.gif)
 
-- **Worktrees in tabs.** Create a branch in its own folder without leaving yours, open it as a graph of its own, and remove the folder when you're done.
+- **Worktrees in tabs.** Create a branch in its own folder without leaving yours, open it as a graph of its own or in a new window, and remove the folder when you're done.
 
   ![Creating a branch in its own folder, opening it in a tab, and removing the folder](images/worktrees.gif)
 
