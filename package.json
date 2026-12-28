@@ -24,6 +24,303 @@
     "rebase"
   ],
   "main": "./out/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:visual-git.graph"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "visual-git.open",
+        "title": "Open Graph",
+        "category": "Visual Git",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "visual-git.undo",
+        "title": "Undo",
+        "category": "Visual Git",
+        "icon": "$(discard)",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.redo",
+        "title": "Redo",
+        "category": "Visual Git",
+        "icon": "$(redo)",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.history",
+        "title": "Show History",
+        "category": "Visual Git",
+        "icon": "$(history)",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.findBranch",
+        "title": "Find Branch",
+        "category": "Visual Git",
+        "icon": "$(search)",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.cleanUp",
+        "title": "Clean Up Branches",
+        "category": "Visual Git",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.toggleSubmodules",
+        "title": "Show or Hide Submodules",
+        "category": "Visual Git",
+        "icon": "$(package)",
+        "enablement": "visual-git.open && visual-git.submodules"
+      },
+      {
+        "command": "visual-git.stash",
+        "title": "Stash All Changes",
+        "category": "Visual Git",
+        "icon": "$(archive)",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.removeMergedWorktrees",
+        "title": "Remove Worktrees of Merged Branches",
+        "category": "Visual Git",
+        "icon": "$(clear-all)",
+        "enablement": "visual-git.open"
+      },
+      {
+        "command": "visual-git.unstash",
+        "title": "Bring Back",
+        "category": "Visual Git",
+        "icon": "$(reply)"
+      },
+      {
+        "command": "visual-git.unstashCopy",
+        "title": "Bring Back a Copy",
+        "category": "Visual Git"
+      },
+      {
+        "command": "visual-git.dropStash",
+        "title": "Delete",
+        "category": "Visual Git",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "visual-git.showStashedFile",
+        "title": "Show Changes",
+        "category": "Visual Git"
+      },
+      {
+        "command": "visual-git.showInGraph",
+        "title": "Show in Graph",
+        "category": "Visual Git",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "visual-git.openInTab",
+        "title": "Open in Its Own Tab",
+        "category": "Visual Git",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "visual-git.removeWorktree",
+        "title": "Remove Folder",
+        "category": "Visual Git",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "visual-git.getSubmodule",
+        "title": "Download",
+        "category": "Visual Git",
+        "icon": "$(cloud-download)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "visual-git.undo",
+        "key": "ctrl+z",
+        "mac": "cmd+z",
+        "when": "visual-git.focused"
+      },
+      {
+        "command": "visual-git.redo",
+        "key": "ctrl+shift+z",
+        "mac": "cmd+shift+z",
+        "when": "visual-git.focused"
+      },
+      {
+        "command": "visual-git.redo",
+        "key": "ctrl+y",
+        "mac": "cmd+y",
+        "when": "visual-git.focused"
+      },
+      {
+        "command": "visual-git.findBranch",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "visual-git.focused"
+      }
+    ],
+    "views": {
+      "scm": [
+        {
+          "id": "visual-git.stashes",
+          "name": "Stashes",
+          "when": "visual-git.open",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "visual-git.worktrees",
+          "name": "Worktrees",
+          "when": "visual-git.open && visual-git.worktrees",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "visual-git.submodules",
+          "name": "Submodules",
+          "when": "visual-git.open && visual-git.submodules",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "visual-git.stashes",
+        "contents": "Nothing is set aside. Drag your changed files onto the stash in the graph, or [stash all changes](command:visual-git.stash)."
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "visual-git.open",
+          "when": "scmProvider == git",
+          "group": "navigation@-1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "visual-git.undo",
+          "when": "activeWebviewPanelId == 'visual-git.graph'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "visual-git.redo",
+          "when": "activeWebviewPanelId == 'visual-git.graph'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "visual-git.history",
+          "when": "activeWebviewPanelId == 'visual-git.graph'",
+          "group": "navigation@3"
+        },
+        {
+          "command": "visual-git.toggleSubmodules",
+          "when": "activeWebviewPanelId == 'visual-git.graph' && visual-git.submodules",
+          "group": "navigation@4"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "visual-git.stash",
+          "when": "view == visual-git.stashes",
+          "group": "navigation"
+        },
+        {
+          "command": "visual-git.removeMergedWorktrees",
+          "when": "view == visual-git.worktrees",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "visual-git.unstash",
+          "when": "view == visual-git.stashes && viewItem == stash",
+          "group": "inline"
+        },
+        {
+          "command": "visual-git.unstash",
+          "when": "view == visual-git.stashes && viewItem == stash",
+          "group": "1@1"
+        },
+        {
+          "command": "visual-git.unstashCopy",
+          "when": "view == visual-git.stashes && viewItem == stash",
+          "group": "1@2"
+        },
+        {
+          "command": "visual-git.showInGraph",
+          "when": "view == visual-git.stashes && viewItem == stash",
+          "group": "2"
+        },
+        {
+          "command": "visual-git.dropStash",
+          "when": "view == visual-git.stashes && viewItem == stash",
+          "group": "3"
+        },
+        {
+          "command": "visual-git.openInTab",
+          "when": "view == visual-git.worktrees && viewItem != here",
+          "group": "inline"
+        },
+        {
+          "command": "visual-git.showInGraph",
+          "when": "view == visual-git.worktrees",
+          "group": "1"
+        },
+        {
+          "command": "visual-git.removeWorktree",
+          "when": "view == visual-git.worktrees && viewItem == removable",
+          "group": "2"
+        },
+        {
+          "command": "visual-git.openInTab",
+          "when": "view == visual-git.submodules && viewItem == submodule",
+          "group": "inline"
+        },
+        {
+          "command": "visual-git.getSubmodule",
+          "when": "view == visual-git.submodules && viewItem == missing",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "visual-git.unstash",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.unstashCopy",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.dropStash",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.showStashedFile",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.showInGraph",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.openInTab",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.removeWorktree",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.getSubmodule",
+          "when": "false"
+        }
+      ]
+    }
+  },
   "scripts": {
     "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
     "compile": "npm run typecheck && node esbuild.mjs",
@@ -39,5 +336,14 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.0"
   },
-  "contributes": {}
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Visual Git runs git in your folders, and git runs programs that a repository names in its settings."
+    },
+    "virtualWorkspaces": false
+  }
 }
