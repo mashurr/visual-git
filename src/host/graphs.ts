@@ -258,7 +258,7 @@ export class Graphs implements vscode.Disposable {
 
     /** A tab is named after the branch that is checked out where it looks. A submodule goes by its own name. */
     private name({ root, kind, panel, session }: Tab): void {
-        const icon = { folder: 'branch', worktree: 'folder', submodule: 'cube' }[kind],
+        const icon = { folder: 'graph', worktree: 'folder', submodule: 'cube' }[kind],
             branch = session?.shown?.repo.head.branch;
         panel.title = kind === 'submodule' || !session?.shown ? path.basename(root) : shortName(branch);
         const file = (theme: string) => vscode.Uri.joinPath(this.context.extensionUri, 'media', `${icon}-${theme}.svg`);
