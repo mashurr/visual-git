@@ -21,6 +21,15 @@ const contexts = await Promise.all([
         target: 'node20',
         external: ['vscode'],
     }),
+    // Webview code runs in the graph panel's browser frame
+    esbuild.context({
+        ...shared,
+        entryPoints: { webview: 'webview/main.ts', style: 'webview/style.css' },
+        outdir: 'out',
+        platform: 'browser',
+        format: 'iife',
+        target: 'es2022',
+    }),
 ]);
 
 if (watch) {
