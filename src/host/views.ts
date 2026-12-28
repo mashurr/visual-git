@@ -95,7 +95,7 @@ function describeStash(item: Listed, repo: Repo): vscode.TreeItem {
     return row;
 }
 
-function describeFolder(item: Listed): vscode.TreeItem {
+function describeFolder(item: Listed, repo: Repo): vscode.TreeItem {
     if (!('folder' in item)) { throw new Error('Not a folder'); }
     const { name, branch, current, primary, path, stopped } = item.folder,
         n = changes(item.folder),
@@ -103,7 +103,7 @@ function describeFolder(item: Listed): vscode.TreeItem {
     row.description = `${shortName(branch)} · ${stopped ? `${stopped.kind} waits` : n ? count(n, 'changed file') : 'clean'}`;
     row.iconPath = new vscode.ThemeIcon(stopped ? 'warning' : 'folder');
     row.tooltip = path;
-    row.contextValue = current ? 'here' : primary ? 'folder' : 'removable';
+    row.contextValue = current ? (repo.kind === 'worktree' ? 'shown' : 'here') : primary ? 'folder' : 'removable';
     row.command = { command: 'visual-git.showInGraph', title: 'Show in Graph', arguments: [item] };
     return row;
 }

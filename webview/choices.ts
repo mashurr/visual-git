@@ -172,6 +172,7 @@ export class Choices {
         const other = name !== current;
         return this.check([
             other && (open ? this.openFolder(open) : this.checkOut(name)),
+            open && (other || repo.kind === 'worktree') && this.openWindow(open),
             other && !open && this.leave(name),
             other && !!current && this.merge(ref, current),
             other && !!current && { ...this.rebase(current, ref), label: `Rebase ${shortName(current)} onto it` },
@@ -198,6 +199,7 @@ export class Choices {
     forFolder(folder: Worktree): readonly Offer[] {
         return this.check([
             this.openFolder(folder),
+            this.openWindow(folder),
             changes(folder) > 0 && this.moveChanges(folder, here(this.repo)!),
             changes(folder) > 0 && this.stashIn(folder),
             this.removeFolder(folder),
@@ -671,6 +673,15 @@ export class Choices {
             label: `Open ${folder.branch ? shortName(folder.branch) : folder.name}`,
             open: { kind: 'worktree', folder: folder.path },
             say: `It’s checked out in the folder ${folder.name}, and git allows a branch in one folder at a time. Opens in its own tab.`,
+        };
+    }
+
+    openWindow(folder: Worktree): Choice {
+        return {
+            picture: 'window',
+            label: 'Open in new window',
+            open: { kind: 'window', folder: folder.path },
+            say: `Opens the folder ${folder.name} in a window of its own, to work on its files.`,
         };
     }
 

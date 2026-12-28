@@ -136,6 +136,12 @@
         "icon": "$(link-external)"
       },
       {
+        "command": "visual-git.openInWindow",
+        "title": "Open in New Window",
+        "category": "Visual Git",
+        "icon": "$(empty-window)"
+      },
+      {
         "command": "visual-git.removeWorktree",
         "title": "Remove Folder",
         "category": "Visual Git",
@@ -272,8 +278,13 @@
         },
         {
           "command": "visual-git.openInTab",
+          "when": "view == visual-git.worktrees && viewItem =~ /^(folder|removable)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "visual-git.openInWindow",
           "when": "view == visual-git.worktrees && viewItem != here",
-          "group": "inline"
+          "group": "inline@2"
         },
         {
           "command": "visual-git.showInGraph",
@@ -319,6 +330,10 @@
         },
         {
           "command": "visual-git.openInTab",
+          "when": "false"
+        },
+        {
+          "command": "visual-git.openInWindow",
           "when": "false"
         },
         {

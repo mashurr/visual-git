@@ -1,8 +1,9 @@
-import { count } from '../src/shared/model';
+import { count, worktreeOf } from '../src/shared/model';
 import { grownBranch, seenBy, type Operation } from '../src/shared/operations';
 import type { Done, Requests } from '../src/shared/protocol';
 import { ClashPanel } from './clash';
 import type { Graph } from './graph';
+import type { Result } from './notes';
 import { showFetch } from './strips';
 
 /** A step that takes longer than this says that it is still going on. */
@@ -39,7 +40,7 @@ export class Steps {
             slow = window.setTimeout(() => notes.busy('Working…'), SLOW);
         try {
             const done = await host.ask('do', { op, saw: seenBy(repo, op) });
-            if (!done.error) { this.finished(done, grownBranch(repo, op)); }
+            if (!done.error) { this.finished(done, grownBranch(repo, op), op.kind === 'addFolder' ? op.branch : undefined); }
             return done;
         } catch (error) {
             return { error: String(error) };
@@ -97,28 +98,42 @@ export class Steps {
         }
     }
 
-    /** Says what was done. `grown` is the branch that has something new at its end. */
-    private finished({ title, canUndo, note, left, stoppedIn }: Done, grown?: string): void {
-        const { graph } = this,
-            { popups, notes, choices } = graph,
-            stash = graph.state!.repo.stashes.find(s => s.id === left);
-        popups.closeAll();
+    /** Says what was done. `grown` is the branch that has something new at its end, `housed` the one that got its own folder. */
+    private finished({ title, canUndo, note, left, stoppedIn }: Done, grown?: string, housed?: string): void {
+        const { graph } = this;
+        graph.popups.closeAll();
         graph.selected = [];
         graph.catchUp();
         this.followClash(stoppedIn);
         if (!title) { return; }
         if (grown) { graph.showEnd(grown); }
-        const [back] = stash ? choices.check([choices.unstash(stash.id, false)]).items : [];
-        notes.say({
+        graph.notes.say({
             text: note ? `${title}. ${note}` : title,
             undo: canUndo,
-            offer: stash &&
-                back && {
-                    label: `Bring back ${count(stash.files.length, 'file')}`,
-                    run: () => popups.choose(back, { x: 0, y: 0 }),
-                    preview: on => popups.preview(on ? back : undefined),
-                },
+            offer: this.offerWindow(housed) ?? this.offerBack(left),
         });
+    }
+
+    /** After a branch got a folder of its own, people mostly want to work in it. */
+    private offerWindow(branch: string | undefined): Result['offer'] {
+        const { graph } = this,
+            folder = worktreeOf(graph.state!.repo, branch);
+        return folder && { label: 'Open in new window', run: () => graph.open({ kind: 'window', folder: folder.path }) };
+    }
+
+    /** After changes were set aside to make room for a step. */
+    private offerBack(id: string | undefined): Result['offer'] {
+        const { choices, popups, state } = this.graph,
+            stash = state!.repo.stashes.find(s => s.id === id),
+            [back] = stash ? choices.check([choices.unstash(stash.id, false)]).items : [];
+        return (
+            stash &&
+            back && {
+                label: `Bring back ${count(stash.files.length, 'file')}`,
+                run: () => popups.choose(back, { x: 0, y: 0 }),
+                preview: on => popups.preview(on ? back : undefined),
+            }
+        );
     }
 
     private async onConflict<K extends 'settle' | 'finish' | 'abort'>(what: K, ask: Requests[K]['ask']): Promise<void> {

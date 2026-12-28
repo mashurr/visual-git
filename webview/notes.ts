@@ -12,7 +12,7 @@ export interface Result {
     readonly text: string;
     readonly undo?: boolean;
     /** Something to do next. */
-    readonly offer?: { readonly label: string; readonly run: () => void; readonly preview: (on: boolean) => void };
+    readonly offer?: { readonly label: string; readonly run: () => void; readonly preview?: (on: boolean) => void };
 }
 
 /** The quiet lines at the bottom: what a step did, what others did meanwhile, and what is held back. */
@@ -42,10 +42,10 @@ export class Notes {
             }
         });
         result.addEventListener('pointerover', event => {
-            if ((event.target as Element).closest('[data-offer]')) { this.offer?.preview(true); }
+            if ((event.target as Element).closest('[data-offer]')) { this.offer?.preview?.(true); }
         });
         result.addEventListener('pointerout', event => {
-            if ((event.target as Element).closest('[data-offer]')) { this.offer?.preview(false); }
+            if ((event.target as Element).closest('[data-offer]')) { this.offer?.preview?.(false); }
         });
         note.addEventListener('click', event => {
             const kind = (event.target as Element).closest<HTMLElement>('[data-note]')?.dataset.note,

@@ -80,6 +80,7 @@ export class Graphs implements vscode.Disposable {
 
     /** Opens a graph, or brings the one that is there to the front. */
     async open(folder: string, kind: Kind): Promise<Tab> {
+        mustExist(folder);
         const root = await topFolder(this.git.at(folder)),
             open = [...this.tabs].find(t => t.root === root);
         if (open) {
@@ -128,6 +129,9 @@ export class Graphs implements vscode.Disposable {
             case 'worktree':
                 await this.open(target.folder, this.isWorkspace(target.folder) ? 'folder' : 'worktree');
                 break;
+            case 'window':
+                await this.openWindow(target.folder);
+                break;
             case 'outer':
                 if (repo.outer) { await this.open(repo.outer.root, 'folder'); }
                 break;
@@ -138,6 +142,16 @@ export class Graphs implements vscode.Disposable {
                 }
             }
         }
+    }
+
+    /** Opens a folder in another window, or brings the one that has it to the front. */
+    private async openWindow(folder: string): Promise<void> {
+        mustExist(folder);
+        if (this.isWorkspace(folder) && !vscode.workspace.workspaceFile) {
+            vscode.window.setStatusBarMessage(`This window has ${path.basename(folder)} open`, 4000);
+            return;
+        }
+        await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(folder), { forceNewWindow: true });
     }
 
     private isWorkspace(folder: string): boolean {
@@ -162,7 +176,7 @@ export class Graphs implements vscode.Disposable {
         webview.html = this.page(webview, files, tab);
         this.name(tab);
         try {
-            if (!existsSync(root)) { throw new Error(`The folder ${path.basename(root)} isn’t there any more`); }
+            mustExist(root);
             const session = await this.start(tab);
             if (tab.closed) { return tab; }
             tab.session = session;
@@ -284,9 +298,16 @@ export class Graphs implements vscode.Disposable {
 
     /** Nobody needs to hear what went wrong in a tab they have closed. */
     private failIn(tab: Tab, error: unknown): void {
-        if (tab.closed) { return; }
-        vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
+        if (!tab.closed) { showError(error); }
     }
+}
+
+function mustExist(folder: string): void {
+    if (!existsSync(folder)) { throw new Error(`The folder ${path.basename(folder)} isn’t there any more`); }
+}
+
+export function showError(error: unknown): void {
+    vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
 }
 
 function savedKey(root: string): string {
