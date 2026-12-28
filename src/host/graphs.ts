@@ -298,13 +298,16 @@ export class Graphs implements vscode.Disposable {
 
     /** Nobody needs to hear what went wrong in a tab they have closed. */
     private failIn(tab: Tab, error: unknown): void {
-        if (tab.closed) { return; }
-        vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
+        if (!tab.closed) { showError(error); }
     }
 }
 
 function mustExist(folder: string): void {
     if (!existsSync(folder)) { throw new Error(`The folder ${path.basename(folder)} isn’t there any more`); }
+}
+
+export function showError(error: unknown): void {
+    vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
 }
 
 function savedKey(root: string): string {

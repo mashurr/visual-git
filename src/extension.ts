@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { EditorGit } from './host/editorGit';
-import { Graphs } from './host/graphs';
+import { Graphs, showError } from './host/graphs';
 import { Versions } from './host/versions';
 import { registerViews, type Listed } from './host/views';
 import type { Operation } from './shared/operations';
@@ -10,7 +10,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const log = vscode.window.createOutputChannel('Visual Git', { log: true });
     const git = await EditorGit.start(log),
         graphs = new Graphs(context, git);
-    const command = (name: string, run: (...args: never[]) => unknown) => vscode.commands.registerCommand(`visual-git.${name}`, run);
+    const command = (name: string, run: (...args: never[]) => unknown) =>
+        vscode.commands.registerCommand(`visual-git.${name}`, async (...args: never[]) => {
+            try {
+                await run(...args);
+            } catch (error) {
+                showError(error);
+            }
+        });
     const pass = (name: string, message: ViewCommand) => command(name, () => graphs.command(message));
     /** For an entry of a sidebar list: a step in the graph. */
     const step = (name: string, make: (item: Listed) => Operation | undefined) =>
