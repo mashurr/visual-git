@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.1]
+
+- Open a worktree in a new window from its label, its branch, the Worktrees list, or right after creating it.
+- The button in Source Control and the graph's tab have an icon of their own, and the command is now called **Open Visual Git**.
+- Opening a worktree that is no longer there says so in plain words.
+
 ## [0.1.0]
 
 - A live graph of your branch and the branches open in your worktrees, latest change first. It opens from the branch icon in Source Control or with **Visual Git: Open Graph**.

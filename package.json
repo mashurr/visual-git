@@ -2,7 +2,7 @@
   "name": "visual-git",
   "displayName": "Visual Git",
   "description": "See what every agent and worktree is doing as one live graph, and merge, rebase or squash by dragging.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "mashurr",
   "icon": "icon.png",
   "license": "MIT",
