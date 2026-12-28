@@ -166,7 +166,8 @@ export type RequestName = keyof Requests;
 export type Target =
     | { readonly kind: 'commit'; readonly commit: string }
     | { readonly kind: 'commits'; readonly from: string; readonly to: string }
-    | { readonly kind: 'worktree'; readonly folder: string }
+    /** A folder's graph in a tab, or the folder itself in a window of the editor. */
+    | { readonly kind: 'worktree' | 'window'; readonly folder: string }
     | { readonly kind: 'submodule'; readonly path: string; readonly commit?: string }
     | { readonly kind: 'outer' }
     | { readonly kind: 'change'; readonly folder: string; readonly file: string }

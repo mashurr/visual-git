@@ -74,6 +74,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             if ('folder' in item) { await graphs.openTarget({ kind: 'worktree', folder: item.folder.path }, graphs.current); }
             if ('submodule' in item) { await graphs.openTarget({ kind: 'submodule', path: item.submodule.path }, graphs.current); }
         }),
+        command('openInWindow', async (item: Listed) => {
+            if ('folder' in item && graphs.current) {
+                await graphs.openTarget({ kind: 'window', folder: item.folder.path }, graphs.current);
+            }
+        }),
     );
 }
 
