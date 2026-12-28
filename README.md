@@ -4,7 +4,7 @@ See what every agent and worktree is doing as one live graph, and merge, rebase 
 
 ![Visual Git in action: agents committing in several worktrees, their branches moving up with the new commits marked, and one of them opened in its own tab](images/demo.gif)
 
-Open it with the branch icon at the top of Source Control, or run **Visual Git: Open Graph**.
+Open it with the Visual Git icon at the top of Source Control, or run **Open Visual Git**.
 
 ## Features
 

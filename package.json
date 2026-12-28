@@ -40,9 +40,11 @@
     "commands": [
       {
         "command": "visual-git.open",
-        "title": "Open Graph",
-        "category": "Visual Git",
-        "icon": "$(git-branch)"
+        "title": "Open Visual Git",
+        "icon": {
+          "light": "media/graph-light.svg",
+          "dark": "media/graph-dark.svg"
+        }
       },
       {
         "command": "visual-git.undo",
